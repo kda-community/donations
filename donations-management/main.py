@@ -21,7 +21,7 @@ PAGE_SIZE = 100
 SUPPORTED_TOKENS= ["USDC", "USDT", "ETH"]
 
 DONATORS_FILE="../donators.yaml"
-RESULTS_FILE="../donations.json"
+RESULTS_FILE="../output/donations.json"
 
 
 DONATORS = {}
