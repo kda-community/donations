@@ -176,7 +176,7 @@ async def amain():
                     data.append(x)
 
     for d in data:
-        d["sender"] = DONATORS.get( d["sender"].lower(), d["sender"])
+        d["sender"] = DONATORS.get( d["sender"].lower(), "Anoymous " + d["sender"][:5] + "...")
 
     data.sort(reverse=True, key=lambda x: x["date"])
 
