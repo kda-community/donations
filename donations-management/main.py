@@ -23,8 +23,21 @@ SUPPORTED_TOKENS= ["USDC", "USDT", "ETH"]
 DONATORS_FILE="../donators.yaml"
 RESULTS_FILE="../output/donations.json"
 
-
 DONATORS = {}
+
+ETHEREUM_ACCOUNTS = [
+    "0x8A1332EeF84f6528A3C33710174eca7E65a5aF21"
+
+]
+
+KADENA_ACCOUNTS = [
+    "k:01b69700f91e697b4df407796e8a87ecb743e634eb9bca5a93fa24e93e8b9725"
+]
+
+KADENA_TOKENS = [
+    "coin",
+    "n_e595727b657fbbb3b8e362a05a7bb8d12865c1ff.kb-USDC"
+]
 
 def load_donators():
     with open(DONATORS_FILE) as fd:
@@ -69,6 +82,10 @@ async def get_kda_transfers(session, token, account):
         for x in data:
             if  x["toAccount"] != account:
                 continue
+
+            if x['fromAccount'] in KADENA_ACCOUNTS:
+                continue
+
             amount  = round(Decimal(x["amount"]))
             dt = tx_time(x)
             if token == "coin":
@@ -149,15 +166,14 @@ async def get_eth_incoming(session, address):
 async def amain():
     data = []
     async with ClientSession() as session:
+        for acct in ETHEREUM_ACCOUNTS:
+            async for x in get_eth_incoming(session, acct):
+                data.append(x)
 
-        async for x in get_eth_incoming(session, "0x8A1332EeF84f6528A3C33710174eca7E65a5aF21"):
-            data.append(x)
-
-        async for x in get_kda_transfers(session, "coin", "k:01b69700f91e697b4df407796e8a87ecb743e634eb9bca5a93fa24e93e8b9725"):
-            data.append(x)
-
-        async for x in get_kda_transfers(session, "n_e595727b657fbbb3b8e362a05a7bb8d12865c1ff.kb-USDC", "k:01b69700f91e697b4df407796e8a87ecb743e634eb9bca5a93fa24e93e8b9725"):
-            data.append(x)
+        for acct in KADENA_ACCOUNTS:
+            for t in KADENA_TOKENS:
+                async for x in get_kda_transfers(session, t, acct):
+                    data.append(x)
 
     for d in data:
         d["sender"] = DONATORS.get( d["sender"].lower(), d["sender"])
